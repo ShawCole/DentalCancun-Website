@@ -14,8 +14,10 @@ export interface Rules {
     noticeMin: number;
     windowDays: number;
     blocked: string[];
-    /** Online deposit in USD; 0 means no online payment. */
-    depositUsd: number;
+    /** Online deposit amount; 0 means no online payment. */
+    deposit: number;
+    /** Currency of the deposit, lowercase ISO code (default mxn). */
+    depositCurrency: string;
     depositFor: Tipo[];
 }
 
@@ -30,7 +32,9 @@ export async function getRules(): Promise<Rules> {
         noticeMin: num(r.noticeMin, 120),
         windowDays: Math.min(num(r.windowDays, 30), 60),
         blocked: (r.blocked || "").split(/\s+/).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)),
-        depositUsd: Math.max(0, Math.min(Number(r.depositUsd) || 0, 5000)),
+        // `depositUsd` is the older name of the field; keep reading it so saved settings still work.
+        deposit: Math.max(0, Math.min(Number(r.depositAmount ?? r.depositUsd) || 0, 100000)),
+        depositCurrency: /^[a-z]{3}$/i.test((r.depositCurrency || "").trim()) ? r.depositCurrency.trim().toLowerCase() : r.depositAmount === undefined && r.depositUsd ? "usd" : "mxn",
         depositFor: (r.depositFor || "").trim().toLowerCase() === "ambas" ? ["virtual", "clinica"] : ["clinica"],
     };
 }

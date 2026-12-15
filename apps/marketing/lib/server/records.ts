@@ -25,7 +25,7 @@ export interface Appointment {
     eventId?: string;
     estado: CitaEstado;
     reminderSent?: boolean;
-    deposit?: { usd: number; status: "pendiente" | "pagado"; sessionId?: string; paidAt?: number };
+    deposit?: { amount?: number; currency?: string; /** older records */ usd?: number; status: "pendiente" | "pagado"; sessionId?: string; paidAt?: number };
     key: string;
 }
 

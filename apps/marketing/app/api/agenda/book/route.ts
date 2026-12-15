@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { formatWhen, getRules, getSlots, Tipo } from "@/lib/agenda/slots";
 import { requestMail } from "@/lib/agenda/mailtext";
+import { money } from "@/lib/agenda/money";
 import { calendarConfigured, createEvent } from "@/lib/server/google";
 import { clinicEmail, rateLimited, sendMail } from "@/lib/server/mail";
 import { manageConfigured, manageLink, manageToken, personKey, saveAppointment, siteUrl, updateAppointment } from "@/lib/server/records";
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
     const start = new Date(ts);
     const end = new Date(ts + rules.minutes[tipo] * 60_000);
     const tipoEs = tipo === "virtual" ? "Videollamada" : "Valoración en clínica";
-    const wantsDeposit = rules.depositUsd > 0 && rules.depositFor.includes(tipo) && stripeConfigured() && manageConfigured();
+    const wantsDeposit = rules.deposit > 0 && rules.depositFor.includes(tipo) && stripeConfigured() && manageConfigured();
     const details = [
         `Tipo: ${tipoEs}`,
         `Nombre: ${nombre}`,
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
         `Idioma: ${lang.toUpperCase()}`,
         `Notas: ${notas}`,
         `Estado: solicitada (confirmar por WhatsApp)`,
-        wantsDeposit ? `Anticipo: USD ${rules.depositUsd} (pendiente)` : "",
+        wantsDeposit ? `Anticipo: ${money(rules.deposit, rules.depositCurrency)} (pendiente)` : "",
     ].filter(Boolean).join("\n");
 
     let eventId: string | undefined;
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest) {
         id = await saveAppointment({
             tipo, nombre, correo, whatsapp, pais, idioma: lang, notas,
             start: ts, end: end.getTime(), eventId, estado: "por confirmar", reminderSent: false,
-            deposit: wantsDeposit ? { usd: rules.depositUsd, status: "pendiente" } : undefined,
+            deposit: wantsDeposit ? { amount: rules.deposit, currency: rules.depositCurrency, status: "pendiente" } : undefined,
             key: personKey(whatsapp, correo),
         });
     } catch (e) {
@@ -88,8 +89,8 @@ export async function POST(req: NextRequest) {
                 line_items: [{
                     quantity: 1,
                     price_data: {
-                        currency: "usd",
-                        unit_amount: Math.round(rules.depositUsd * 100),
+                        currency: rules.depositCurrency,
+                        unit_amount: Math.round(rules.deposit * 100),
                         product_data: { name: lang === "es" ? `Anticipo · ${tipoEs}` : `Deposit · ${tipo === "virtual" ? "Video call" : "In-clinic consultation"}` },
                     },
                 }],
@@ -109,10 +110,10 @@ export async function POST(req: NextRequest) {
     const when = formatWhen(ts, lang);
     try {
         if (clinicEmail()) await sendMail({ to: clinicEmail(), replyTo: correo, subject: `[Agenda] ${tipoEs} · ${nombre} · ${whenEs}`, text: `${details}\n\nFecha: ${whenEs} (hora de Cancún)` });
-        await sendMail({ to: correo, ...requestMail({ lang, nombre, tipo, when, manage, payUrl, depositUsd: rules.depositUsd }) });
+        await sendMail({ to: correo, ...requestMail({ lang, nombre, tipo, when, manage, payUrl, depositLabel: money(rules.deposit, rules.depositCurrency) }) });
     } catch (e) {
         console.error("[agenda] mail failed", e);
     }
 
-    return NextResponse.json({ ok: true, when, calendar: calendarConfigured(), payUrl, depositUsd: payUrl ? rules.depositUsd : undefined, manage });
+    return NextResponse.json({ ok: true, when, calendar: calendarConfigured(), payUrl, depositLabel: payUrl ? money(rules.deposit, rules.depositCurrency) : undefined, manage });
 }

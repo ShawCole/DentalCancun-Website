@@ -63,7 +63,7 @@ const T = {
     },
 };
 
-interface Info { tipo: "virtual" | "clinica"; nombre: string; start: number; estado: string; deposit: { usd: number; status: string } | null; canChange: boolean }
+interface Info { tipo: "virtual" | "clinica"; nombre: string; start: number; estado: string; deposit: { label: string; status: string } | null; canChange: boolean }
 interface Day { date: string; slots: { h: string; ts: number; free: boolean }[] }
 
 export function ManageAppointment({ lang }: { lang: Lang }) {
@@ -126,7 +126,7 @@ export function ManageAppointment({ lang }: { lang: Lang }) {
             <dl className="grid gap-2 text-sm">
                 <div><dt className="font-bold">{info.tipo === "virtual" ? t.virtual : t.clinica}</dt><dd className="font-serif text-2xl first-letter:uppercase">{fmt(info.start)}</dd></div>
                 <div><dt className="sr-only">Status</dt><dd className="font-semibold text-verde">{t.status[info.estado] || info.estado}</dd></div>
-                {info.deposit && <div><dd>{info.deposit.status === "pagado" ? t.paid : t.pending} · USD {info.deposit.usd}</dd></div>}
+                {info.deposit && <div><dd>{info.deposit.status === "pagado" ? t.paid : t.pending} · {info.deposit.label}</dd></div>}
             </dl>
             {msg && <p role="status" className="rounded-2xl bg-white px-4 py-3 text-sm font-semibold">{msg}</p>}
 

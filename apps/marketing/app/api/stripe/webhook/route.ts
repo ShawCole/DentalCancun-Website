@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { money } from "@/lib/agenda/money";
 import { formatWhen } from "@/lib/agenda/slots";
 import { calendarConfigured, patchEvent } from "@/lib/server/google";
 import { clinicEmail, sendMail } from "@/lib/server/mail";
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest) {
             if (clinicEmail()) {
                 await sendMail({
                     to: clinicEmail(),
-                    subject: `[Agenda] Anticipo pagado · ${a.nombre} · USD ${(session.amount_total || 0) / 100}`,
+                    subject: `[Agenda] Anticipo pagado · ${a.nombre} · ${money((session.amount_total || 0) / 100, session.currency || "mxn")}`,
                     text: `${a.nombre} pagó el anticipo de su cita del ${formatWhen(a.start, "es")}.\nWhatsApp: ${a.whatsapp}\nStripe: ${session.id}`,
                 }).catch(() => undefined);
             }

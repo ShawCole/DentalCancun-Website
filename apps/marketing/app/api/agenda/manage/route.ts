@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { formatWhen, getRules, getSlots } from "@/lib/agenda/slots";
 import { changeMail } from "@/lib/agenda/mailtext";
+import { depositLabel } from "@/lib/agenda/money";
 import { calendarConfigured, deleteEvent, patchEvent } from "@/lib/server/google";
 import { clinicEmail, rateLimited, sendMail } from "@/lib/server/mail";
 import { getAppointment, updateAppointment, validToken } from "@/lib/server/records";
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
         nombre: a.nombre.split(" ")[0],
         start: a.start,
         estado: a.estado,
-        deposit: a.deposit ? { usd: a.deposit.usd, status: a.deposit.status } : null,
+        deposit: a.deposit ? { label: depositLabel(a.deposit), status: a.deposit.status } : null,
         canChange: open,
     });
 }

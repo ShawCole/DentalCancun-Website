@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { collection, doc, getDocs, orderBy, query, updateDoc, where } from "firebase/firestore";
 import { requireDb } from "@/lib/settings/client";
 import { CITA_ESTADOS } from "@/lib/crm";
+import { depositLabel } from "@/lib/agenda/money";
 import { Badge, card, input, Notice, PageHeader } from "@/components/admin/ui";
 
-interface Cita { id: string; tipo: "virtual" | "clinica"; nombre: string; whatsapp: string; correo: string; pais: string; idioma: string; notas: string; start: number; estado: string; reminderSent?: boolean; deposit?: { usd: number; status: string } }
+interface Cita { id: string; tipo: "virtual" | "clinica"; nombre: string; whatsapp: string; correo: string; pais: string; idioma: string; notas: string; start: number; estado: string; reminderSent?: boolean; deposit?: { amount?: number; currency?: string; usd?: number; status: string } }
 
 const fmt = (ts: number) => new Intl.DateTimeFormat("es-MX", { timeZone: "America/Cancun", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(ts));
 const day = (ts: number) => new Intl.DateTimeFormat("es-MX", { timeZone: "America/Cancun", weekday: "long", day: "numeric", month: "long" }).format(new Date(ts));
@@ -73,7 +74,7 @@ export default function Agenda() {
                                         <p className="mt-1 flex flex-wrap gap-2 text-sm">
                                             <Badge tone={c.tipo === "virtual" ? "blue" : "green"}>{c.tipo === "virtual" ? "Videollamada" : "En clínica"}</Badge>
                                             <Badge>{(c.idioma || "").toUpperCase()} · {c.pais || "—"}</Badge>
-                                            {c.deposit && <Badge tone={c.deposit.status === "pagado" ? "green" : "amber"}>Anticipo USD {c.deposit.usd} · {c.deposit.status}</Badge>}
+                                            {c.deposit && <Badge tone={c.deposit.status === "pagado" ? "green" : "amber"}>Anticipo {depositLabel(c.deposit)} · {c.deposit.status}</Badge>}
                                             {c.reminderSent && <Badge>Recordatorio enviado</Badge>}
                                         </p>
                                         {c.notas && <p className="mt-2 text-sm text-[#5C564D]">{c.notas}</p>}

@@ -90,7 +90,7 @@ export function Concierge({ lang, whatsapp, phone, panel, booking }: Props) {
     const [slot, setSlot] = useState<number | null>(null);
     const [msg, setMsg] = useState("");
     const [busy, setBusy] = useState(false);
-    const [done, setDone] = useState<{ when: string; name: string; payUrl?: string; depositUsd?: number; manage?: string } | null>(null);
+    const [done, setDone] = useState<{ when: string; name: string; payUrl?: string; depositLabel?: string; manage?: string } | null>(null);
     const heading = useRef<HTMLHeadingElement>(null);
     const opener = useRef<HTMLElement | null>(null);
 
@@ -173,7 +173,7 @@ export function Concierge({ lang, whatsapp, phone, panel, booking }: Props) {
                 load(tipo);
             } else if (!j.ok) setMsg(t.error);
             else {
-                setDone({ when: j.when, name: v("nombre").split(" ")[0], payUrl: j.payUrl, depositUsd: j.depositUsd, manage: j.manage });
+                setDone({ when: j.when, name: v("nombre").split(" ")[0], payUrl: j.payUrl, depositLabel: j.depositLabel, manage: j.manage });
                 setView("done");
                 try {
                     (window as unknown as { dataLayer?: unknown[] }).dataLayer?.push({ event: "dsc_cita", tipo });
@@ -370,7 +370,7 @@ export function Concierge({ lang, whatsapp, phone, panel, booking }: Props) {
                                     </a>
                                     {done.payUrl && (
                                         <a href={done.payUrl} className="inline-flex min-h-12 items-center justify-center rounded-full border border-verde px-6 font-bold text-verde">
-                                            {lang === "es" ? `Pagar anticipo · USD ${done.depositUsd}` : `Pay the deposit · USD ${done.depositUsd}`}
+                                            {lang === "es" ? `Pagar anticipo · ${done.depositLabel}` : `Pay the deposit · ${done.depositLabel}`}
                                         </a>
                                     )}
                                     {done.manage && (

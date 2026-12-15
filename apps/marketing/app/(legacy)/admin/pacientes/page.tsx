@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { arrayUnion, collection, doc, getDocs, limit, orderBy, query, setDoc, Timestamp } from "firebase/firestore";
 import { currentEmail, requireDb } from "@/lib/settings/client";
 import { personKey, STAGES, type Stage } from "@/lib/crm";
+import { depositLabel } from "@/lib/agenda/money";
 import { Badge, btnGhost, btnPrimary, card, download, input, Notice, PageHeader, toCsv } from "@/components/admin/ui";
 
 /*
@@ -76,8 +77,8 @@ export default function Pacientes() {
                 for (const f of fotos) touch(f, { at: ms(f), kind: "Fotos", text: `Envió ${f.fotos} fotos · quiere mejorar: ${str(f.necesidad) || "—"}` });
                 for (const c of citas) {
                     const when = new Date(Number(c.start)).toLocaleString("es-MX", { timeZone: "America/Cancun", dateStyle: "medium", timeStyle: "short" });
-                    const dep = c.deposit as { usd?: number; status?: string } | undefined;
-                    touch(c, { at: ms(c), kind: "Cita", text: `${c.tipo === "virtual" ? "Videollamada" : "Valoración en clínica"} · ${when} · ${str(c.estado)}${dep ? ` · anticipo USD ${dep.usd} ${dep.status}` : ""}` });
+                    const dep = c.deposit as { amount?: number; currency?: string; usd?: number; status?: string } | undefined;
+                    touch(c, { at: ms(c), kind: "Cita", text: `${c.tipo === "virtual" ? "Videollamada" : "Valoración en clínica"} · ${when} · ${str(c.estado)}${dep ? ` · anticipo ${depositLabel(dep)} ${dep.status}` : ""}` });
                 }
                 const list = [...map.values()].map((p) => {
                     p.events.sort((a, b) => b.at - a.at);

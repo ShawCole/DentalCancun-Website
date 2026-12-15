@@ -89,7 +89,7 @@ El rol `staff` (recepción) ve solo Escritorio, Pacientes, Agenda y Diagnóstico
 | `APPOINTMENT_SECRET` | Firma el enlace «cambiar o cancelar mi cita» (opcional: usa `CRON_SECRET`). | — |
 | `SITE_URL` | Dirección pública (p. ej. `https://dentalcancun.com`) para enlaces de correo y el sitemap. | Usa la de Netlify. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Antispam gratuito de Cloudflare en citas y fotos. | Los formularios funcionan sin él (solo con el campo trampa). |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Anticipos en línea. Webhook: `https://<sitio>/api/stripe/webhook`, evento `checkout.session.completed`. Además, el monto en Concierge → Reglas de la agenda (vacío = sin cobro). | Sin cobro en línea. |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Anticipos en línea. Webhook: `https://<sitio>/api/stripe/webhook`, evento `checkout.session.completed`. Además, el monto y la moneda en Páginas y textos → Concierge → Reglas de la agenda (por defecto 400 MXN; vacío o 0 = sin cobro). Para probar usa las llaves de prueba (`sk_test_…`) y la tarjeta 4242 4242 4242 4242. | Sin cobro en línea. |
 | `ANTHROPIC_API_KEY` (y opcional `ANTHROPIC_MODEL`) | Borradores de traducción al inglés en el panel. | El botón avisa que no está activo. |
 
 Después de agregar las reglas nuevas de `firebase/firestore.cms.rules` y `firebase/storage.cms.rules`, crea el índice de

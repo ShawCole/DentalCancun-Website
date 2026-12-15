@@ -6,14 +6,14 @@ export function tipoLabel(tipo: "virtual" | "clinica", lang: L) {
     return lang === "es" ? (tipo === "virtual" ? "videollamada" : "valoración en clínica") : tipo === "virtual" ? "video call" : "consultation at our clinic";
 }
 
-export function requestMail(o: { lang: L; nombre: string; tipo: "virtual" | "clinica"; when: string; manage?: string; payUrl?: string; depositUsd?: number }) {
+export function requestMail(o: { lang: L; nombre: string; tipo: "virtual" | "clinica"; when: string; manage?: string; payUrl?: string; depositLabel?: string }) {
     const t = tipoLabel(o.tipo, o.lang);
     if (o.lang === "es") {
         return {
             subject: "Recibimos tu solicitud de cita · Dental Solutions",
             text:
                 `Hola ${o.nombre}:\n\nRecibimos tu solicitud de ${t} para el ${o.when} (hora de Cancún).\nNuestro concierge te escribirá por WhatsApp para confirmarla.` +
-                (o.payUrl ? `\n\nPara reservar tu lugar, puedes pagar el anticipo de USD ${o.depositUsd} aquí:\n${o.payUrl}` : "") +
+                (o.payUrl ? `\n\nPara reservar tu lugar, puedes pagar el anticipo de ${o.depositLabel} aquí:\n${o.payUrl}` : "") +
                 (o.manage ? `\n\n¿Necesitas cambiar o cancelar tu cita? Hazlo aquí:\n${o.manage}` : "") +
                 sign,
         };
@@ -22,7 +22,7 @@ export function requestMail(o: { lang: L; nombre: string; tipo: "virtual" | "cli
         subject: "We got your appointment request · Dental Solutions",
         text:
             `Hi ${o.nombre},\n\nWe got your request for a ${t} on ${o.when} (Cancun time).\nOur concierge will text you on WhatsApp to confirm.` +
-            (o.payUrl ? `\n\nTo hold your spot, you can pay the USD ${o.depositUsd} deposit here:\n${o.payUrl}` : "") +
+            (o.payUrl ? `\n\nTo hold your spot, you can pay the ${o.depositLabel} deposit here:\n${o.payUrl}` : "") +
             (o.manage ? `\n\nNeed to reschedule or cancel? You can do it here:\n${o.manage}` : "") +
             sign,
     };
