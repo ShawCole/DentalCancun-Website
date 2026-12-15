@@ -45,7 +45,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Centered>
                 <h1 className="font-serif text-2xl text-[#153D32]">Falta conectar Firebase</h1>
                 <p className="mt-3 text-sm text-[#5C564D]">
-                    Agrega las variables <code>NEXT_PUBLIC_FIREBASE_*</code> en Netlify (o en <code>.env.local</code>) y vuelve a publicar.
+                    Agrega las variables <code>NEXT_PUBLIC_FIREBASE_*</code> en App Hosting (o en <code>.env.local</code>) y vuelve a publicar.
                 </p>
             </Centered>
         );

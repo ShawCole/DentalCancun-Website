@@ -27,7 +27,7 @@ el sitio muestra los textos por defecto de `lib/cms/defaults.ts`, así que nunca
 
 ## Puesta en marcha (una sola vez)
 
-1. **Variables en Netlify** (Site configuration → Environment variables), las mismas del proyecto Firebase:
+1. **Variables en Firebase App Hosting** (apphosting.yaml para las públicas; Secret Manager para las secretas), las mismas del proyecto Firebase:
    `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`,
    `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`.
    Para el build del monorepo, también `APP_NAME=marketing`. No hace falta la llave de servicio para el panel.
@@ -45,7 +45,7 @@ libres del Google Calendar de la clínica y, al reservar, crea el evento «[Vide
 Las reglas (días, horario, duración, anticipación, fechas bloqueadas) se editan en
 **Páginas y textos → Concierge, agenda y fotos**. Los enlaces `#agendar`, `#agendar-virtual` y `#agendar-clinica` abren la agenda.
 
-Variables en Netlify (secretas, nunca en el código ni por chat):
+Variables en Firebase App Hosting (secretas, nunca en el código ni por chat):
 
 | Variable | Qué es |
 |---|---|
@@ -80,14 +80,14 @@ en inglés natural de EE. UU. que siempre se revisa antes de guardar.
 
 El rol `staff` (recepción) ve solo Escritorio, Pacientes, Agenda y Diagnósticos.
 
-## Variables de los módulos (Netlify, secretas)
+## Variables de los módulos (App Hosting, secretas)
 
 | Variable | Para qué | Si falta |
 |---|---|---|
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Cuenta de servicio de Firebase (Configuración del proyecto → Cuentas de servicio → Generar clave). Guarda citas, fotos (solo datos de contacto), estadísticas y respaldos. | Se usa `GOOGLE_SERVICE_ACCOUNT_JSON` si es del mismo proyecto; si no, esos módulos se apagan sin romper el sitio. |
-| `CRON_SECRET` | Clave larga al azar para las tareas programadas (`netlify/functions/cron-*.mts`): recordatorios cada hora y respaldo diario a las 6:00 a.m. | No hay recordatorios ni respaldo automático. |
+| `CRON_SECRET` | Clave larga al azar para las tareas programadas (`.github/workflows/cron.yml`, en GitHub Actions): recordatorios cada hora y respaldo diario a las 6:00 a.m. | No hay recordatorios ni respaldo automático. |
 | `APPOINTMENT_SECRET` | Firma el enlace «cambiar o cancelar mi cita» (opcional: usa `CRON_SECRET`). | — |
-| `SITE_URL` | Dirección pública (p. ej. `https://dentalcancun.com`) para enlaces de correo y el sitemap. | Usa la de Netlify. |
+| `SITE_URL` | Dirección pública (p. ej. `https://dentalcancun.com`) para enlaces de correo y el sitemap. | Sin ella, los enlaces usan la dirección del servidor. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Antispam gratuito de Cloudflare en citas y fotos. | Los formularios funcionan sin él (solo con el campo trampa). |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Anticipos en línea. Webhook: `https://<sitio>/api/stripe/webhook`, evento `checkout.session.completed`. Además, el monto y la moneda en Páginas y textos → Concierge → Reglas de la agenda (por defecto 400 MXN; vacío o 0 = sin cobro). Para probar usa las llaves de prueba (`sk_test_…`) y la tarjeta 4242 4242 4242 4242. | Sin cobro en línea. |
 | `ANTHROPIC_API_KEY` (y opcional `ANTHROPIC_MODEL`) | Borradores de traducción al inglés en el panel. | El botón avisa que no está activo. |

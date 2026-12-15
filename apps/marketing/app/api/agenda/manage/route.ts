@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-    const ip = req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
     if (rateLimited(`manage:${ip}`, 10)) return NextResponse.json({ ok: false, error: "limit" }, { status: 429 });
     const p = await req.json().catch(() => ({}));
     const a = await load(String(p.id || ""), String(p.t || ""));

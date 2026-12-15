@@ -1,0 +1,29 @@
+# Tareas programadas del sitio (reemplazan las funciones programadas de Netlify).
+# Necesitan dos "Secrets" en GitHub → Settings → Secrets and variables → Actions:
+#   SITE_URL     la dirección pública del sitio, sin diagonal final (https://...)
+#   CRON_SECRET  la misma clave que se guardó en Secret Manager con ese nombre
+# GitHub solo ejecuta tareas programadas desde la rama principal (main).
+name: cron
+on:
+  schedule:
+    - cron: "5 * * * *"   # recordatorios de citas, cada hora
+    - cron: "0 11 * * *"  # respaldo diario, 6:00 a.m. hora de Cancún
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Tarea a correr ahora"
+        type: choice
+        options: [hourly, daily]
+        default: hourly
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar a la tarea
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          JOB: ${{ github.event_name == 'workflow_dispatch' && inputs.job || (github.event.schedule == '0 11 * * *' && 'daily' || 'hourly') }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then echo "Faltan SITE_URL o CRON_SECRET"; exit 1; fi
+          curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/$JOB"

@@ -11,7 +11,7 @@ const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const clean = (v: FormDataEntryValue | null, max = 200) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 
 export async function POST(req: NextRequest) {
-    const ip = req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
     if (rateLimited(`fotos:${ip}`, 4)) return NextResponse.json({ ok: false, error: "limit" }, { status: 429 });
     const f = await req.formData().catch(() => null);
     if (!f) return NextResponse.json({ ok: false, error: "data" }, { status: 400 });

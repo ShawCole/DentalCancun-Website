@@ -17,7 +17,7 @@ export async function translateDraft(texts: Record<string, string>, context: str
         body: JSON.stringify({ texts: Object.fromEntries(entries), context }),
     });
     const j = await res.json().catch(() => ({}));
-    if (res.status === 503) throw new Error("La traducción con IA aún no está activada (falta ANTHROPIC_API_KEY en Netlify).");
+    if (res.status === 503) throw new Error("La traducción con IA aún no está activada (falta ANTHROPIC_API_KEY en el servidor).");
     if (!res.ok || !j.ok) throw new Error(j.error || "No se pudo generar la traducción.");
     return j.texts as Record<string, string>;
 }

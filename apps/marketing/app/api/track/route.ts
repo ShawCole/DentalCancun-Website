@@ -20,7 +20,7 @@ function group(path: string) {
 }
 
 export async function POST(req: NextRequest) {
-    const ip = req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
     if (rateLimited(`track:${ip}`, 300)) return new NextResponse(null, { status: 204 });
     const db = adminDb();
     const b = await req.json().catch(() => ({}));

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 const clean = (v: unknown, max = 200) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 
 export async function POST(req: NextRequest) {
-    const ip = req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "local";
     if (rateLimited(`book:${ip}`)) return NextResponse.json({ ok: false, error: "limit" }, { status: 429 });
 
     const p = await req.json().catch(() => ({}));
