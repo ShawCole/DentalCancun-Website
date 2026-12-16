@@ -41,22 +41,23 @@ env:
     value: "465"
     availability: [RUNTIME]
 
-  # --- Secretas (crear cada una en Secret Manager con el mismo nombre) ---
-  - variable: FIREBASE_SERVICE_ACCOUNT_JSON
-    secret: FIREBASE_SERVICE_ACCOUNT_JSON
-  - variable: SMTP_USER
-    secret: SMTP_USER
-  - variable: SMTP_PASS
-    secret: SMTP_PASS
-  - variable: STRIPE_SECRET_KEY
-    secret: STRIPE_SECRET_KEY
-  - variable: STRIPE_WEBHOOK_SECRET
-    secret: STRIPE_WEBHOOK_SECRET
-  - variable: GOOGLE_SERVICE_ACCOUNT_JSON
-    secret: GOOGLE_SERVICE_ACCOUNT_JSON
-  - variable: GCAL_ID
-    secret: GCAL_ID
-  - variable: CRON_SECRET
-    secret: CRON_SECRET
-  - variable: APPOINTMENT_SECRET
-    secret: APPOINTMENT_SECRET
+  # --- Secretas: DESACTIVADAS para el primer despliegue. Se activan una por una
+  # quitando el # al crear el secreto en Secret Manager con el mismo nombre --- ---
+  #- variable: FIREBASE_SERVICE_ACCOUNT_JSON
+  #  secret: FIREBASE_SERVICE_ACCOUNT_JSON
+  #- variable: SMTP_USER
+  #  secret: SMTP_USER
+  #- variable: SMTP_PASS
+  #  secret: SMTP_PASS
+  #- variable: STRIPE_SECRET_KEY
+  #  secret: STRIPE_SECRET_KEY
+  #- variable: STRIPE_WEBHOOK_SECRET
+  #  secret: STRIPE_WEBHOOK_SECRET
+  #- variable: GOOGLE_SERVICE_ACCOUNT_JSON
+  #  secret: GOOGLE_SERVICE_ACCOUNT_JSON
+  #- variable: GCAL_ID
+  #  secret: GCAL_ID
+  #- variable: CRON_SECRET
+  #  secret: CRON_SECRET
+  #- variable: APPOINTMENT_SECRET
+  #  secret: APPOINTMENT_SECRET
