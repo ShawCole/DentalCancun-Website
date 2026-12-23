@@ -3,13 +3,14 @@ import { createSign } from "crypto";
 
 /**
  * Google Calendar with a service account (no extra libraries).
- * Env: GOOGLE_SERVICE_ACCOUNT_JSON (the key file content, raw or base64) and GCAL_ID.
+ * Env: GOOGLE_SERVICE_ACCOUNT_JSON (the key file content, raw or base64; falls back to
+ * FIREBASE_SERVICE_ACCOUNT_JSON so one service account can serve both) and GCAL_ID.
  * Share the clinic calendar with the service account e-mail: "Make changes to events".
  */
 interface ServiceAccount { client_email: string; private_key: string }
 
 function account(): ServiceAccount | null {
-    const raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
+    const raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON || process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
     if (!raw) return null;
     try {
         const text = raw.trim().startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8");
