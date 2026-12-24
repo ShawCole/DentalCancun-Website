@@ -55,10 +55,13 @@ export function manageLink(id: string, lang: "es" | "en") {
     return `${siteUrl()}/${lang}/cita?id=${id}&t=${manageToken(id)}`;
 }
 
+/** Firestore rejects `undefined` values (e.g. a booking with no deposit): drop them. */
+const defined = <T extends Record<string, unknown>>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
+
 export async function saveAppointment(a: Omit<Appointment, "id">): Promise<string | null> {
     const db = adminDb();
     if (!db) return null;
-    const ref = await db.collection("appointments").add({ ...a, createdAt: FieldValue.serverTimestamp() });
+    const ref = await db.collection("appointments").add({ ...defined(a), createdAt: FieldValue.serverTimestamp() });
     return ref.id;
 }
 
@@ -72,7 +75,7 @@ export async function getAppointment(id: string): Promise<Appointment | null> {
 export async function updateAppointment(id: string, data: Record<string, unknown>) {
     const db = adminDb();
     if (!db) return;
-    await db.collection("appointments").doc(id).set({ ...data, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    await db.collection("appointments").doc(id).set({ ...defined(data), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
 }
 
 export async function savePhotoSubmission(p: { nombre: string; correo: string; whatsapp: string; pais: string; necesidad: string; idioma: string; fotos: number }) {
