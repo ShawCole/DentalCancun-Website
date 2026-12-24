@@ -55,8 +55,8 @@ env:
   #  secret: STRIPE_WEBHOOK_SECRET
   #- variable: GOOGLE_SERVICE_ACCOUNT_JSON
   #  secret: GOOGLE_SERVICE_ACCOUNT_JSON
-  #- variable: GCAL_ID
-  #  secret: GCAL_ID
+  - variable: GCAL_ID
+    secret: GCAL_ID
   #- variable: CRON_SECRET
   #  secret: CRON_SECRET
   #- variable: APPOINTMENT_SECRET
