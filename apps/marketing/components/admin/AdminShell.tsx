@@ -74,11 +74,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
     const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname?.startsWith(href));
 
     return (
-        <div className="flex min-h-screen flex-wrap bg-[#F6F3ED] text-[#252525]">
-            <nav aria-label="Menú del administrador" className="flex w-full flex-col gap-5 bg-[#153D32] px-4 py-6 text-[#F6F3ED] md:w-64 md:min-h-screen">
+        <div className="flex min-h-screen flex-wrap bg-[#F3F6F4] text-[#252525]">
+            <nav aria-label="Menú del administrador" className="flex w-full flex-col gap-5 bg-[#07130F] px-4 py-6 text-[#EAF3EE] md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto">
                 <div className="px-2">
                     <p className="font-serif text-2xl font-semibold leading-tight">Dental Solutions</p>
-                    <p className="text-xs tracking-[0.08em] text-[#D9C28F]">PANEL · PUERTO CANCÚN</p>
+                    <p className="text-xs font-mono tracking-[0.14em] text-[#D9C28F]">PANEL · PUERTO CANCÚN</p>
                 </div>
                 <div className="flex flex-col gap-4">
                     {GROUPS.map((g) => {
@@ -93,7 +93,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                                             <Link
                                                 href={item.href}
                                                 aria-current={active(item.href) ? "page" : undefined}
-                                                className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm ${active(item.href) ? "bg-[#F6F3ED] font-bold text-[#153D32]" : "hover:bg-white/10"}`}
+                                                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm ${active(item.href) ? "bg-[#5EE0B1] font-semibold text-[#07130F]" : "text-[#B7CBC1] hover:bg-white/10 hover:text-white"}`}
                                             >
                                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                                     <path d={item.icon} />
@@ -107,7 +107,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                         );
                     })}
                 </div>
-                <div className="mt-auto border-t border-white/20 px-2 pt-4 text-sm">
+                <div className="mt-auto rounded-2xl border border-white/10 bg-[#0F2620] p-4 text-sm">
                     <p className="font-semibold">{profile?.displayName || user.email}</p>
                     <div className="mt-2 flex gap-4">
                         <a href="/es" target="_blank" rel="noreferrer" className="text-[#D9C28F] underline">Ver sitio</a>

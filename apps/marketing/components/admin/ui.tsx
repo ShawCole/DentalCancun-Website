@@ -8,14 +8,14 @@ export const btnPrimary = `${btn} bg-[#153D32] text-[#F6F3ED] font-bold`;
 export const btnGhost = `${btn} border border-[#CFC5B3] bg-white text-[#252525]`;
 export const btnDanger = `${btn} border border-[#E7C4C4] bg-white text-[#8A1F1F]`;
 export const input = "min-h-11 w-full rounded-lg border border-[#CFC5B3] bg-white px-3 py-2 font-normal";
-export const card = "rounded-2xl border border-[#E5DDD0] bg-white p-5";
+export const card = "rounded-2xl border border-[#DCE5E0] bg-white p-5 shadow-[0_1px_2px_rgba(7,19,15,.04)]";
 export const fieldLabel = "flex flex-col gap-1 text-sm font-semibold";
 
 export function PageHeader({ kicker, title, children }: { kicker: string; title: string; children?: ReactNode }) {
     return (
         <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p className="text-xs text-[#5C564D]">{kicker}</p>
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5C564D]">{kicker}</p>
                 <h1 className="font-serif text-4xl font-semibold text-[#153D32]">{title}</h1>
             </div>
             {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
