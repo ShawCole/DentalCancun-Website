@@ -28,9 +28,10 @@ env:
     value: "dental-solutions-cancun.firebasestorage.app"
     availability: [BUILD, RUNTIME]
   # Pendientes (se activan cuando se tengan los valores):
-  # - variable: SITE_URL
-  #   value: https://dirección-pública-del-sitio
-  #   availability: [RUNTIME]
+  # Dirección pública del sitio de pruebas. Al lanzar, cambiar a https://www.dentalcancun.com
+  - variable: SITE_URL
+    value: https://dentalcancun-staging--dental-solutions-cancun.us-central1.hosted.app
+    availability: [RUNTIME]
   # - variable: CLINIC_EMAIL
   #   value: correo-de-la-clinica@ejemplo.com
   #   availability: [RUNTIME]
