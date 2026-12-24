@@ -78,6 +78,12 @@ export async function updateAppointment(id: string, data: Record<string, unknown
     await db.collection("appointments").doc(id).set({ ...defined(data), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
 }
 
+export async function deleteAppointment(id: string) {
+    const db = adminDb();
+    if (!db || !/^[A-Za-z0-9]{10,40}$/.test(id)) return;
+    await db.collection("appointments").doc(id).delete();
+}
+
 export async function savePhotoSubmission(p: { nombre: string; correo: string; whatsapp: string; pais: string; necesidad: string; idioma: string; fotos: number }) {
     const db = adminDb();
     if (!db) return;
