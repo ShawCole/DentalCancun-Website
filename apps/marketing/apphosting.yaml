@@ -60,5 +60,5 @@ env:
     secret: GCAL_ID
   - variable: CRON_SECRET
     secret: CRON_SECRET
-  #- variable: APPOINTMENT_SECRET
-  #  secret: APPOINTMENT_SECRET
+  - variable: APPOINTMENT_SECRET
+    secret: APPOINTMENT_SECRET
