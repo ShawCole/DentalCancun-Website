@@ -5,7 +5,9 @@ import { CITA_ESTADOS } from "@/lib/crm";
 import { panelUser } from "@/lib/server/auth";
 import { FieldValue } from "@/lib/server/firebaseAdmin";
 import { calendarConfigured, createEvent, deleteEvent, patchEvent } from "@/lib/server/google";
+import { saveVisit } from "@/lib/server/followupsServer";
 import { sendMail } from "@/lib/server/mail";
+import { todayCancun } from "@/lib/followups";
 import { Appointment, deleteAppointment, getAppointment, personKey, updateAppointment } from "@/lib/server/records";
 
 export const dynamic = "force-dynamic";
@@ -130,6 +132,17 @@ export async function POST(req: NextRequest) {
 
     await updateAppointment(a.id, data);
 
+    // A visit that took place starts the 6, 9 and 12 month follow-ups.
+    let followups = false;
+    if (next.estado === "asistió" && a.estado !== "asistió") {
+        const day = new Date(next.start - 5 * 3600_000).toISOString().slice(0, 10);
+        const today = todayCancun();
+        followups = await saveVisit({ nombre: next.nombre, whatsapp: next.whatsapp, correo: next.correo, pais: next.pais, idioma: next.idioma }, day > today ? today : day).catch((e) => {
+            console.error("[admin agenda] follow-ups", e);
+            return false;
+        });
+    }
+
     if (notify && a.correo) {
         const becameCanceled = canceled && a.estado !== "cancelada";
         if (becameCanceled || moved) {
@@ -139,5 +152,5 @@ export async function POST(req: NextRequest) {
             }).catch(() => false);
         }
     }
-    return NextResponse.json({ ok: true, mailed });
+    return NextResponse.json({ ok: true, mailed, followups });
 }

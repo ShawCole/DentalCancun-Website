@@ -12,6 +12,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
         label: "Operación",
         items: [
             { href: "/admin/pacientes", label: "Pacientes", icon: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8" },
+            { href: "/admin/seguimiento", label: "Seguimiento", icon: "M12 8v4l3 2M21 12a9 9 0 1 1-3-6.7M21 4v5h-5" },
             { href: "/admin/agenda", label: "Agenda", icon: "M4 5h16v15H4zM4 10h16M9 3v4M15 3v4" },
             { href: "/admin/diagnosticos", label: "Diagnósticos (quiz)", icon: "M4 5h16v11H8l-4 4z" },
         ],

@@ -13,6 +13,7 @@ export default function AdminHome() {
             <h2 className="mt-4 text-lg font-bold text-[#153D32]">Accesos rápidos</h2>
             <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Card href="/admin/pacientes" title="Pacientes" text="Diagnósticos, fotos y citas de cada persona, con etapa y seguimiento." />
+                <Card href="/admin/seguimiento" title="Seguimiento" text="A quién contactar hoy: revisiones a 6, 9 y 12 meses y reactivación de pacientes." />
                 <Card href="/admin/agenda" title="Agenda" text="Citas pedidas desde el sitio, recordatorios y anticipos." />
                 <Card href="/admin/paginas" title="Páginas y textos" text={`${PAGES.length} páginas editables en español e inglés.`} />
                 <Card href="/admin/constructor" title="Constructor de páginas" text="Landings, promociones y páginas informativas con bloques." />

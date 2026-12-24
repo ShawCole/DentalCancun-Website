@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { arrayUnion, collection, doc, getDocs, limit, orderBy, query, setDoc, Timestamp } from "firebase/firestore";
+import Link from "next/link";
+import { arrayUnion, collection, deleteField, doc, getDocs, limit, orderBy, query, setDoc, Timestamp } from "firebase/firestore";
 import { currentEmail, requireDb } from "@/lib/settings/client";
 import { personKey, STAGES, type Stage } from "@/lib/crm";
+import { dueLabel, followTitle, type Follow, isDate, nextDue as nextDueOf, reschedule, todayCancun } from "@/lib/followups";
 import { depositLabel } from "@/lib/agenda/money";
 import { Badge, btnGhost, btnPrimary, card, download, input, Notice, PageHeader, toCsv } from "@/components/admin/ui";
 
@@ -12,7 +14,19 @@ import { Badge, btnGhost, btnPrimary, card, download, input, Notice, PageHeader,
  * the bookings (matched by WhatsApp, or e-mail when there is no WhatsApp).
  */
 interface Ev { at: number; kind: "Quiz" | "Fotos" | "Cita"; text: string }
-interface Crm { stage?: Stage; owner?: string; next?: string; notes?: { text: string; by: string; at: number }[] }
+interface Profile { nombre?: string; whatsapp?: string; correo?: string; pais?: string; idioma?: string }
+interface Crm {
+    stage?: Stage;
+    owner?: string;
+    next?: string;
+    notes?: { text: string; by: string; at: number }[];
+    profile?: Profile;
+    followups?: Follow[];
+    nextDue?: string | null;
+    lastVisit?: string;
+    interes?: string;
+    imported?: boolean;
+}
 interface Person {
     key: string;
     nombre: string;
@@ -32,6 +46,7 @@ type Raw = Record<string, unknown> & { createdAt?: Timestamp };
 const ms = (r: Raw) => r.createdAt?.toMillis?.() || 0;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const today = () => new Date(Date.now() - 5 * 3600_000).toISOString().slice(0, 10);
+const isDueNow = (c: Crm) => Boolean((c.next && c.next <= today()) || (c.nextDue && c.nextDue <= today()));
 const tone: Record<string, "neutral" | "green" | "amber" | "red" | "blue"> = { nuevo: "blue", contactado: "neutral", "valoración agendada": "green", "presupuesto enviado": "amber", "en tratamiento": "green", seguimiento: "neutral", cerrado: "green", perdido: "red" };
 
 async function all(name: string, max: number) {
@@ -46,6 +61,11 @@ export default function Pacientes() {
     const [stage, setStage] = useState("");
     const [onlyDue, setOnlyDue] = useState(false);
     const [open, setOpen] = useState<string | null>(null);
+
+    useEffect(() => {
+        const k = new URLSearchParams(window.location.search).get("ficha");
+        if (k) setOpen(k);
+    }, []);
 
     useEffect(() => {
         (async () => {
@@ -80,6 +100,24 @@ export default function Pacientes() {
                     const dep = c.deposit as { amount?: number; currency?: string; usd?: number; status?: string } | undefined;
                     touch(c, { at: ms(c), kind: "Cita", text: `${c.tipo === "virtual" ? "Videollamada" : "Valoración en clínica"} · ${when} · ${str(c.estado)}${dep ? ` · anticipo ${depositLabel(dep)} ${dep.status}` : ""}` });
                 }
+                // Imported patients have no quiz, photos or bookings: their card carries the profile.
+                for (const [key, c] of crm) {
+                    if (map.has(key) || !c.profile?.nombre) continue;
+                    map.set(key, {
+                        key,
+                        nombre: c.profile.nombre || "",
+                        whatsapp: c.profile.whatsapp || "",
+                        correo: c.profile.correo || "",
+                        pais: c.profile.pais || "",
+                        idioma: (c.profile.idioma || "").toUpperCase(),
+                        tratamiento: c.interes || "",
+                        prioridad: "",
+                        events: [],
+                        last: c.lastVisit ? Date.parse(`${c.lastVisit}T12:00:00Z`) : 0,
+                        crm: c,
+                        stage: c.stage || "seguimiento",
+                    });
+                }
                 const list = [...map.values()].map((p) => {
                     p.events.sort((a, b) => b.at - a.at);
                     p.stage = p.crm.stage || (p.events.some((e) => e.kind === "Cita") ? "valoración agendada" : "nuevo");
@@ -98,7 +136,7 @@ export default function Pacientes() {
         return (people || []).filter(
             (p) =>
                 (!stage || p.stage === stage) &&
-                (!onlyDue || (p.crm.next && p.crm.next <= today() && !["cerrado", "perdido"].includes(p.stage))) &&
+                (!onlyDue || (isDueNow(p.crm) && !["cerrado", "perdido"].includes(p.stage))) &&
                 (!s || [p.nombre, p.whatsapp, p.correo, p.tratamiento, p.pais].join(" ").toLowerCase().includes(s)),
         );
     }, [people, q, stage, onlyDue]);
@@ -106,7 +144,8 @@ export default function Pacientes() {
     async function update(p: Person, data: Partial<Crm>, note?: string) {
         try {
             const by = currentEmail();
-            const payload: Record<string, unknown> = { ...data, updatedAt: Date.now(), updatedBy: by };
+            const payload: Record<string, unknown> = { ...data, updatedAt: Date.now(), updatedBy: by, profile: { nombre: p.nombre, whatsapp: p.whatsapp, correo: p.correo, pais: p.pais, idioma: p.idioma } };
+            if (data.nextDue === null) payload.nextDue = deleteField();
             const n = note ? { text: note, by, at: Date.now() } : null;
             if (n) payload.notes = arrayUnion(n);
             await setDoc(doc(requireDb(), "crm", p.key), payload, { merge: true });
@@ -124,11 +163,13 @@ export default function Pacientes() {
         download(`pacientes-${today()}.csv`, toCsv(rows), "text/csv;charset=utf-8");
     }
 
-    const due = (people || []).filter((p) => p.crm.next && p.crm.next <= today() && !["cerrado", "perdido"].includes(p.stage)).length;
+    const due = (people || []).filter((p) => isDueNow(p.crm) && !["cerrado", "perdido"].includes(p.stage)).length;
 
     return (
         <div className="flex max-w-6xl flex-col gap-6">
             <PageHeader kicker="Operación" title="Pacientes">
+                <Link href="/admin/seguimiento" className={btnPrimary}>Seguimiento{due ? ` (${due})` : ""}</Link>
+                <Link href="/admin/pacientes/importar" className={btnGhost}>Importar pacientes</Link>
                 <button type="button" onClick={exportCsv} disabled={!shown.length} className={btnGhost}>Exportar a Excel (CSV)</button>
             </PageHeader>
             <Notice kind="warn">Datos de pacientes: no los compartas fuera del equipo ni los copies a otros archivos. El archivo exportado es confidencial.</Notice>
@@ -164,6 +205,8 @@ export default function Pacientes() {
                                         {[...new Set(p.events.map((e) => e.kind))].map((k) => <Badge key={k}>{k}</Badge>)}
                                         {p.prioridad && <Badge tone={p.prioridad === "Alta" ? "green" : p.prioridad === "Media" ? "amber" : "neutral"}>Prioridad {p.prioridad}</Badge>}
                                         {p.crm.next && <Badge tone={p.crm.next <= today() ? "red" : "neutral"}>Seguimiento {p.crm.next}</Badge>}
+                                        {p.crm.nextDue && <Badge tone={p.crm.nextDue <= today() ? "red" : "blue"}>{dueLabel(p.crm.nextDue, todayCancun())} · seguimiento</Badge>}
+                                        {p.crm.imported && <Badge>Importado</Badge>}
                                     </p>
                                     {p.tratamiento && <p className="mt-2 text-sm text-[#5C564D]">Ruta sugerida: {p.tratamiento}</p>}
                                 </div>
@@ -187,6 +230,10 @@ function Ficha({ p, onSave }: { p: Person; onSave: (p: Person, d: Partial<Crm>, 
     const [next, setNext] = useState(p.crm.next || "");
     const [note, setNote] = useState("");
     const [busy, setBusy] = useState(false);
+    const [visit, setVisit] = useState(p.crm.lastVisit || "");
+    const [interes, setInteres] = useState(p.crm.interes || "");
+    const [msg, setMsg] = useState("");
+    const follows = (p.crm.followups || []).slice().sort((a, b) => a.due.localeCompare(b.due));
     const timeline = [
         ...p.events.map((e) => ({ at: e.at, label: e.kind, text: e.text })),
         ...(p.crm.notes || []).map((n) => ({ at: n.at, label: "Nota", text: `${n.text} — ${n.by}` })),
@@ -196,6 +243,15 @@ function Ficha({ p, onSave }: { p: Person; onSave: (p: Person, d: Partial<Crm>, 
         setBusy(true);
         await onSave(p, { stage, owner: owner.trim(), next }, note.trim() || undefined);
         setNote("");
+        setBusy(false);
+    }
+
+    async function schedule() {
+        if (!isDate(visit) || visit > todayCancun()) return setMsg("Elige una fecha de visita válida (no puede ser futura).");
+        setBusy(true);
+        const list = reschedule(p.crm.followups, visit, todayCancun());
+        await onSave(p, { lastVisit: visit, followups: list, nextDue: nextDueOf(list), interes: interes.trim() }, `Visita registrada el ${visit}. Seguimientos programados.`);
+        setMsg("Seguimientos programados.");
         setBusy(false);
     }
 
@@ -214,6 +270,28 @@ function Ficha({ p, onSave }: { p: Person; onSave: (p: Person, d: Partial<Crm>, 
                     <textarea rows={3} className={input} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Qué se habló, qué sigue. Sin datos clínicos sensibles." />
                 </label>
                 <button type="button" onClick={save} disabled={busy} className={`${btnPrimary} self-start`}>{busy ? "Guardando…" : "Guardar ficha"}</button>
+
+                <div className="mt-2 rounded-2xl bg-[#FBF9F5] p-4">
+                    <h3 className="text-sm font-bold text-[#153D32]">Seguimiento a 6, 9 y 12 meses</h3>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <label className="flex flex-col gap-1 text-sm font-semibold">Fecha de la última visita<input type="date" className={input} value={visit} max={todayCancun()} onChange={(e) => setVisit(e.target.value)} /></label>
+                        <label className="flex flex-col gap-1 text-sm font-semibold">Tratamiento de interés<input className={input} value={interes} onChange={(e) => setInteres(e.target.value)} placeholder="Carillas, implantes…" maxLength={120} /></label>
+                    </div>
+                    <button type="button" onClick={schedule} disabled={busy || !visit} className={`${btnGhost} mt-3`}>Programar seguimientos</button>
+                    {msg && <p role="status" className="mt-2 text-sm text-[#1F5A36]">{msg}</p>}
+                    {follows.length > 0 ? (
+                        <ul className="mt-3 flex flex-col gap-2 text-sm">
+                            {follows.map((f) => (
+                                <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-3 py-2">
+                                    <span><strong>{followTitle(f.months)}</strong> · {f.due}</span>
+                                    <Badge tone={f.status === "pendiente" ? (f.due <= todayCancun() ? "red" : "blue") : f.status === "contactado" || f.status === "interesado" ? "green" : "neutral"}>{f.status === "pendiente" ? dueLabel(f.due, todayCancun()) : f.status}</Badge>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="mt-3 text-sm text-[#5C564D]">Aún no hay seguimientos. También se crean solos al marcar una cita como «asistió» en la agenda.</p>
+                    )}
+                </div>
             </div>
             <div>
                 <h3 className="mb-2 text-sm font-bold text-[#153D32]">Historial</h3>

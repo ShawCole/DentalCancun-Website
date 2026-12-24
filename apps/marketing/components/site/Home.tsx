@@ -3,6 +3,7 @@ import { Button, filled, Kicker, Lines, Rich, waLink } from "./ui";
 import { VideoButton } from "./VideoButton";
 import { Quiz } from "./Quiz";
 import { PhotoForm } from "./PhotoForm";
+import { TestimonialCarousel } from "./TestimonialCarousel";
 
 interface Props {
     lang: Lang;
@@ -158,7 +159,7 @@ export function Home({ lang, c, site, photos }: Props) {
             </section>
 
             {/* 06 · Testimonios */}
-            <section id="testimonios" className="bg-champana/50 py-20 md:py-28" style={{ backgroundImage: "linear-gradient(rgba(246,243,237,.6), rgba(246,243,237,.6)), url(/dsc/fondo-cristal-clinica.jpg)", backgroundSize: "cover", backgroundPosition: "center" }}>
+            <section id="testimonios" className="bg-marfil py-20 md:py-28">
                 <div className={container}>
                     <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
                         <div className="max-w-2xl">
@@ -167,24 +168,18 @@ export function Home({ lang, c, site, photos }: Props) {
                         </div>
                         <p className="max-w-sm text-sm leading-relaxed text-gris">{testimonials.note}</p>
                     </div>
-                    <ul aria-label={es ? "Videos de pacientes" : "Patient videos"} className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:px-0">
-                        {Array.from({ length: 15 }, (_, k) => k + 1).filter((i) => filled(testimonials[`q${i}_video`]) || filled(testimonials[`q${i}_poster`])).map((i) => (
-                            <li key={i} className="glass flex w-[72%] shrink-0 snap-start flex-col gap-3 rounded-[28px] p-3 sm:w-[44%] lg:w-[23.5%]">
-                                {filled(testimonials[`q${i}_video`]) ? (
-                                    <video src={testimonials[`q${i}_video`]} poster={testimonials[`q${i}_poster`] || undefined} controls playsInline preload="none" className="aspect-[9/16] w-full rounded-[22px] bg-black object-cover" />
-                                ) : (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img src={testimonials[`q${i}_poster`]} alt={testimonials[`q${i}_author`] || ""} className="aspect-[9/16] w-full rounded-[22px] object-cover" />
-                                )}
-                                {(filled(testimonials[`q${i}_quote`]) || filled(testimonials[`q${i}_author`])) && (
-                                    <figure className="px-2 pb-2">
-                                        {filled(testimonials[`q${i}_quote`]) && <blockquote className="font-serif text-xl font-semibold leading-snug">{testimonials[`q${i}_quote`]}</blockquote>}
-                                        {filled(testimonials[`q${i}_author`]) && <figcaption className="mt-2 text-sm text-gris">{testimonials[`q${i}_author`]}</figcaption>}
-                                    </figure>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
+                    <TestimonialCarousel
+                        lang={lang}
+                        items={Array.from({ length: 15 }, (_, k) => k + 1)
+                            .filter((i) => filled(testimonials[`q${i}_video`]) || filled(testimonials[`q${i}_poster`]))
+                            .map((i) => ({
+                                id: i,
+                                video: filled(testimonials[`q${i}_video`]) ? testimonials[`q${i}_video`] : undefined,
+                                poster: filled(testimonials[`q${i}_poster`]) ? testimonials[`q${i}_poster`] : undefined,
+                                quote: filled(testimonials[`q${i}_quote`]) ? testimonials[`q${i}_quote`] : undefined,
+                                author: filled(testimonials[`q${i}_author`]) ? testimonials[`q${i}_author`] : undefined,
+                            }))}
+                    />
                     <p className="mt-8 text-xs leading-relaxed text-gris">{testimonials.legal}</p>
                 </div>
             </section>
